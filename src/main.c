@@ -7,6 +7,7 @@
 #include "crc.h"
 #include "vector_errors.h"
 #include "ax25.h"
+#include "svg_plot.h"
 
 #define MAX_BUFFER 1300
 
@@ -150,8 +151,8 @@ int main(int arg_count, char* arg_values[]) {
 		return(-1);
 	}
 
-	if (high_ber >= 1) {
-		printf("High BER %f is too large. Must be less than 1.", high_ber);
+	if (high_ber <= low_ber) {
+		printf("High BER %f must be greater than low BER %f.\r\n", high_ber, low_ber);
 		return(-1);
 	}
 
@@ -160,8 +161,13 @@ int main(int arg_count, char* arg_values[]) {
 		return(-1);
 	}
 
-	if (steps <= 0) {
-		printf("Step count %i is too small. Must be greater than zero.", steps);
+	if (steps < 2) {
+		printf("Step count %i is too small. Must be at least two.", steps);
+		return(-1);
+	}
+
+	if (steps > MAX_BUFFER) {
+		printf("Step count %i is too large. Must not exceed %i.\r\n", steps, MAX_BUFFER);
 		return(-1);
 	}
 
@@ -200,7 +206,7 @@ int main(int arg_count, char* arg_values[]) {
 	double ber_record[MAX_BUFFER];
 	double actual_bit_error_record[MAX_BUFFER];
 
-	for (int i = 0; i <= MAX_BUFFER; i++) {
+	for (int i = 0; i < MAX_BUFFER; i++) {
 		il2p_reject_header[i] = 0;
 		il2p_reject_payload[i] = 0;
 		il2p_reject_crc[i] = 0;
@@ -413,5 +419,15 @@ int main(int arg_count, char* arg_values[]) {
 	}
 
 	printf("\r\nDone.\r\n");
+
+	if (WriteSVGPlot("il2p-test.svg", arg_count, arg_values, steps, run_count,
+	                 ber_record, il2p_success, il2p_reject_header,
+	                 il2p_reject_payload, il2p_reject_crc, il2p_no_detect,
+	                 il2p_undetected, ax25_success, ax25_no_detect,
+	                 ax25_undetected) != 0) {
+		perror("Could not write il2p-test.svg");
+		return(-1);
+	}
+	printf("Wrote graphical results to il2p-test.svg.\r\n");
 
 }

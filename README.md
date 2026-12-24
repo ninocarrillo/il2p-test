@@ -90,6 +90,7 @@ Done.
 ```
 # Explanation of Program Output
 The program first validates the supplied arguments, then begins running trials. A progress bar is displayed while trials are running. Completion time depends largely on payload length and run count, and can take seconds or days. Numeric output is provided with comma delimiting for easy import into spreadsheet programs.
+When the trials finish, the program also writes `il2p-test.svg` in the current directory. The SVG contains the IL2P and AX.25 outcome counts plotted against target BER on logarithmic axes, along with the command and settings used for the run. Zero counts are omitted because they cannot be represented on a logarithmic y-axis.
 ## Column Explanations
 ### Success
 The decoder output matched the pre-encoded data exactly.
