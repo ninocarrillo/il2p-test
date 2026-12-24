@@ -165,6 +165,11 @@ int main(int arg_count, char* arg_values[]) {
 		return(-1);
 	}
 
+	if (run_count <= 0) {
+		printf("Run count %i is too small. Must be greater than zero.", run_count);
+		return(-1);
+	}
+
 	if (run_count > 999999999) {
 		printf("Run count %i is too large. Must be less than 1 billion.", run_count);
 		return(-1);
@@ -223,10 +228,11 @@ int main(int arg_count, char* arg_values[]) {
 	double ber_base = pow(high_ber/low_ber, 1/(double)(steps-1));
 	//printf("\r\n BER step base: %f", ber_base);
 
-	printf("\r\nStarting %li trials.", (long int)steps * (long int)run_count);
-	long int master_count = 1;
+	long int total_trials = (long int)steps * (long int)run_count;
+	long int completed_trials = 0;
+	int progress_bar_count = 0;
 	int prog_bar_segs = 70;
-	long int print_interval = ((long int)steps * (long int)run_count) / (long int)prog_bar_segs;
+	printf("\r\nStarting %li trials.", total_trials);
 	printf("\r\n");
 	for (int i = 0; i <= prog_bar_segs; i++) {
 		printf(" ");
@@ -240,11 +246,6 @@ int main(int arg_count, char* arg_values[]) {
 		long int bit_error_sum = 0;
 		long int bit_sum = 0;
 		for (int run_number = 1; run_number <= run_count; run_number++) {
-			if ((master_count++ % (long int)print_interval) == 0 ) {
-				printf("=");
-				fflush(stdout);
-			}
-
 			int translatable = 0;
 			// If the header is not translatable, reduce the maximum payload length to make room for the header in the payload.
 			int adj_payload_length = payload_length - 16;
@@ -368,7 +369,13 @@ int main(int arg_count, char* arg_values[]) {
 				ax25_success[ber_index]++;
 			}
 
-		
+			completed_trials++;
+			int completed_segments = (int)((double)completed_trials * prog_bar_segs / total_trials);
+			while (progress_bar_count < completed_segments) {
+				printf("=");
+				progress_bar_count++;
+			}
+			fflush(stdout);
 		}
 		ber_record[ber_index] = ber;
 		actual_bit_error_record[ber_index] = (double)bit_error_sum / (double)bit_sum;
